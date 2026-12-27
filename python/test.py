@@ -1,7 +1,9 @@
+import ctypes
 import inspect
 import struct
+import sys
 import tempfile
-from unittest import TestCase, main
+from unittest import TestCase, main, skipIf
 
 import libspot  # type:ignore
 import matplotlib.pyplot as plt
@@ -15,6 +17,25 @@ class Test(TestCase):
 
     def test_init(self):
         Spot(1e-6)
+
+    @skipIf(
+        ctypes.sizeof(ctypes.c_ulong) < ctypes.sizeof(ctypes.c_size_t),
+        "max_excess is too small to overflow",
+    )
+    def test_init_overflow(self):
+        # the size in bytes wraps around to 8
+        max_excess = sys.maxsize // 4 + 2
+        with self.assertRaises(MemoryError):
+            Spot(1e-6, max_excess=max_excess)
+
+        s = Spot(1e-6)
+        s.fit(np.random.standard_normal(10_000))
+        z = s.anomaly_threshold
+        with self.assertRaises(MemoryError):
+            s.__init__(1e-6, max_excess=max_excess)
+        # the instance is still usable
+        assert s.anomaly_threshold == z
+        assert s.step(2 * z) == libspot.ANOMALY
 
     def test_globals(self):
         assert libspot.NORMAL == 0
