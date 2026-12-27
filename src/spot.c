@@ -23,11 +23,15 @@ static const char *license = LICENSE;
 
 int spot_init(struct Spot *spot, double q, int low, int discard_anomalies,
               double level, double *buffer, unsigned long max_excess) {
-    if ((level < 0.) || (level >= 1.)) {
+    // conditions are negated so that NaN is rejected too
+    if (!((level >= 0.) && (level < 1.))) {
         return -ERR_LEVEL_OUT_OF_BOUNDS;
     }
-    if ((q >= (1. - level)) || (q <= 0.0)) {
+    if (!((q > 0.0) && (q < (1. - level)))) {
         return -ERR_Q_OUT_OF_BOUNDS;
+    }
+    if ((buffer == 0x0) || (max_excess == 0)) {
+        return -ERR_MEMORY_ALLOCATION_FAILED;
     }
     spot->q = q;
     spot->level = level;
