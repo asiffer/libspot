@@ -117,6 +117,32 @@ void test_spot_fit(void) {
     TEST_ASSERT_EQUAL_INT(0, ko);
 }
 
+void test_spot_refit(void) {
+    struct Spot fresh, refit;
+    double const q = 1e-4;
+    double const level = 0.98;
+    double fresh_buffer[200], refit_buffer[200];
+
+    TEST_ASSERT_EQUAL_INT(
+        0, spot_init(&fresh, q, 0, 1, level, fresh_buffer, 200));
+    TEST_ASSERT_EQUAL_INT(
+        0, spot_init(&refit, q, 0, 1, level, refit_buffer, 200));
+
+    fill_gaussian();
+    // about 100 excesses with another scale, then about 20
+    TEST_ASSERT_EQUAL_INT(0, spot_fit(&refit, initial_data, 5000));
+    for (unsigned long i = 0; i < 1000; ++i) {
+        initial_data[i] = 50. + initial_data[i] / 100.;
+    }
+    TEST_ASSERT_EQUAL_INT(0, spot_fit(&refit, initial_data, 1000));
+    TEST_ASSERT_EQUAL_INT(0, spot_fit(&fresh, initial_data, 1000));
+
+    TEST_ASSERT_EQUAL_UINT(fresh.Nt, refit.Nt);
+    TEST_ASSERT_EQUAL_UINT(ubend_size(&fresh.tail.peaks.container),
+                           ubend_size(&refit.tail.peaks.container));
+    TEST_ASSERT_EQUAL_DOUBLE(fresh.anomaly_threshold, refit.anomaly_threshold);
+}
+
 void test_spot_step(void) {
     struct Spot Spot;
     fill_gaussian();
@@ -412,6 +438,7 @@ int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_spot_init);
     RUN_TEST(test_spot_fit);
+    RUN_TEST(test_spot_refit);
     RUN_TEST(test_spot_step);
     RUN_TEST(test_spot_quantile);
     RUN_TEST(test_spot_probability);
