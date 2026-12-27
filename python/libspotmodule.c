@@ -120,15 +120,15 @@ static int Spot_init(Spot *self, PyObject *args, PyObject *kwds) {
                                      &discard_anomalies, &level, &max_excess))
         return -1;
 
-    // free existing buffer if __init__ is called again
-    free(self->_spot.tail.peaks.container.data);
-    self->_spot.tail.peaks.container.data = NULL;
-    // allocate buffer for excesses
-    double *buffer = malloc(max_excess * sizeof(double));
+    // allocate buffer for excesses (calloc fails if the size overflows)
+    double *buffer = calloc(max_excess, sizeof(double));
     if (!buffer) {
         PyErr_SetString(PyExc_MemoryError, "Unable to allocate buffer");
         return -1;
     }
+    // free existing buffer if __init__ is called again
+    free(self->_spot.tail.peaks.container.data);
+    self->_spot.tail.peaks.container.data = NULL;
     // libspot API call
     int result = spot_init(&(self->_spot), q, low, discard_anomalies, level,
                            buffer, max_excess);
@@ -170,7 +170,7 @@ static PyObject *Spot_fit(Spot *self, PyObject *data) {
     }
 
     // allocate a new raw buffer to pass to the fit method
-    double *x = malloc(size * sizeof(double));
+    double *x = calloc(size, sizeof(double));
     if (x == NULL) {
         Py_DECREF(seq);
         PyErr_SetString(PyExc_MemoryError, "Unable to allocate buffer");
