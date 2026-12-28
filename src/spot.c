@@ -74,8 +74,8 @@ void spot_reset(struct Spot *spot) {
 }
 
 int spot_fit(struct Spot *spot, double const *data, unsigned long size) {
-    // total number of excesses
-    spot->Nt = 0;
+    // drop the state of a previous fit (the buffer is kept)
+    spot_reset(spot);
     spot->n = size;
 
     // compute excess threshold
