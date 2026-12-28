@@ -90,6 +90,19 @@ void test_spot_init(void) {
     ko = spot_init(&Spot, 1 - level + (1 + level) / 2., low, discard_anomalies,
                    level, buffer, max_excess);
     TEST_ASSERT_EQUAL_INT(-ERR_Q_OUT_OF_BOUNDS, ko);
+
+    ko = spot_init(&Spot, q, low, discard_anomalies, _NAN, buffer, max_excess);
+    TEST_ASSERT_EQUAL_INT(-ERR_LEVEL_OUT_OF_BOUNDS, ko);
+
+    ko = spot_init(&Spot, _NAN, low, discard_anomalies, level, buffer,
+                   max_excess);
+    TEST_ASSERT_EQUAL_INT(-ERR_Q_OUT_OF_BOUNDS, ko);
+
+    ko = spot_init(&Spot, q, low, discard_anomalies, level, NULL, max_excess);
+    TEST_ASSERT_EQUAL_INT(-ERR_MEMORY_ALLOCATION_FAILED, ko);
+
+    ko = spot_init(&Spot, q, low, discard_anomalies, level, buffer, 0);
+    TEST_ASSERT_EQUAL_INT(-ERR_MEMORY_ALLOCATION_FAILED, ko);
 }
 
 void test_spot_fit(void) {

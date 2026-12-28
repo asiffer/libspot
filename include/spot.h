@@ -31,7 +31,7 @@
  * @retval 0 OK
  * @retval -ERR_LEVEL_OUT_OF_BOUNDS the level parameter is not between 0 and 1
  * @retval -ERR_Q_OUT_OF_BOUNDS the q parameter is not between 0 and 1-level
- * @retval -ERR_MEMORY_ALLOCATION_FAILED the tail data allocation failed
+ * @retval -ERR_MEMORY_ALLOCATION_FAILED the buffer is null or max_excess is 0
  */
 int spot_init(struct Spot *spot, double q, int low, int discard_anomalies,
               double level, double *buffer, unsigned long max_excess);
