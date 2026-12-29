@@ -3,6 +3,7 @@ import inspect
 import struct
 import sys
 import tempfile
+import weakref
 from unittest import TestCase, main, skipIf
 
 import libspot  # type:ignore
@@ -83,6 +84,18 @@ class Test(TestCase):
         X = np.random.standard_normal(100_000)
         s.fit(X)
         assert len(s.excesses()) == max_excess
+
+    def test_subclass(self):
+        class SubSpot(Spot):
+            pass
+
+        refs = []
+        for i in range(1000):
+            s = SubSpot(1e-6)
+            s.attribute = {i}
+            refs.append(weakref.ref(s.attribute))
+            del s
+        assert all(ref() is None for ref in refs)
 
     def test_doc(self):
         # print(Spot.fit.__text_signature__)

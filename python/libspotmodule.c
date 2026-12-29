@@ -307,9 +307,11 @@ static void Spot_dealloc(Spot *self) {
     // see
     // https://docs.python.org/3/c-api/typeobj.html#c.PyTypeObject.tp_dealloc
     free(self->_spot.tail.peaks.container.data);
-    PyObject *tp = (PyObject *)Py_TYPE((PyObject *)self);
-    PyObject_Free(self);
-    Py_DECREF(tp);
+    PyTypeObject *tp = Py_TYPE((PyObject *)self);
+    // a subclass may be allocated differently (garbage collected)
+    freefunc tp_free = (freefunc)PyType_GetSlot(tp, Py_tp_free);
+    tp_free(self);
+    Py_DECREF((PyObject *)tp);
 }
 
 static PyObject *Spot_get_q(PyObject *self, void *closure) {
